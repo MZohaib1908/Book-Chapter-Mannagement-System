@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina CMS - Book Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script type="module" src="supabaseConfig.js"></script>
+    <script type="module" src="supabaseAuth.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+    <div class="flex h-screen overflow-hidden">
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10">
+                <div class="text-sm text-slate-500 font-medium">
+                    Library / <span class="text-slate-900">All Projects</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 text-slate-400 hover:text-blue-600 transition-all">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="p-2 text-slate-400 hover:text-blue-600 transition-all">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <button id="authBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-all shadow-sm">
+                        <i class="fas fa-user mr-2"></i>logout
+                    </button>
+                </div>
+            </header>
+            <div class="p-8">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900">My Library</h1>
+                        <p class="text-slate-500 mt-1">Manage your active writing projects and manuscripts.</p>
+                    </div>
+                </div>
+                <div id="booksContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div class="loading col-span-full">
+                        <div class="spinner border-4 border-blue-200 border-t-blue-600 rounded-full w-10 h-10 animate-spin mx-auto mb-4"></div>
+                        <p class="text-center text-slate-400">Loading your books...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- Create Book Modal -->
+    <div id="createModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 hidden">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+            <div class="modal-header text-2xl font-bold mb-6">✨ Create New Book</div>
+            <form onsubmit="createBook(event)">
+                <div class="form-group mb-4">
+                    <label class="form-label block font-semibold mb-2">Book Title *</label>
+                    <input type="text" id="bookTitle" class="form-input w-full border border-slate-200 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-400" placeholder="e.g., The Art of Web Design" required>
+                </div>
+                <div class="form-group mb-4">
+                    <label class="form-label block font-semibold mb-2">Description</label>
+                    <input type="text" id="bookDescription" class="form-input w-full border border-slate-200 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-400" placeholder="e.g., A comprehensive guide to modern web design">
+                </div>
+                <div class="form-group mb-4">
+                    <label class="form-label block font-semibold mb-2">Cover Image</label>
+                    <input type="file" id="bookCover" accept="image/*" class="form-input w-full border border-slate-200 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-400">
+                </div>
+                <div class="modal-actions flex gap-4 mt-6">
+                    <button type="button" class="btn-cancel flex-1 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200" onclick="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn-submit flex-1 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Create Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+</html>

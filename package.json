@@ -1,0 +1,9 @@
+{
+  "name": "book-cms",
+  "version": "1.0.0",
+  "description": "Book Chapter Management System",
+  "scripts": {
+    "dev": "cd book-cms/book-cms/backend && npm run dev",
+    "start": "cd book-cms/book-cms/backend && npm start"
+  }
+}

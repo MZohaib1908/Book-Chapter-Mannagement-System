@@ -1,0 +1,153 @@
+<!--
+  auth.html
+  Authentication page for sign in, sign up, and forget password using Supabase
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication | Book CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-6 text-center">Book CMS Auth</h2>
+    <div id="auth-forms">
+      <form id="signInForm" class="space-y-4">
+        <input type="email" id="signInEmail" class="w-full border px-4 py-2 rounded-lg" placeholder="Email" required>
+        <input type="password" id="signInPassword" class="w-full border px-4 py-2 rounded-lg" placeholder="Password" required>
+        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold">Sign In</button>
+        <div class="flex justify-between text-xs mt-2">
+          <a href="#" id="showSignUp" class="text-blue-600 hover:underline">Sign Up</a>
+          <a href="#" id="showForgot" class="text-blue-600 hover:underline">Forgot Password?</a>
+        </div>
+      </form>
+      <form id="signUpForm" class="space-y-4 hidden">
+        <input type="text" id="signUpName" class="w-full border px-4 py-2 rounded-lg" placeholder="Name" required>
+        <input type="email" id="signUpEmail" class="w-full border px-4 py-2 rounded-lg" placeholder="Email" required>
+        <input type="password" id="signUpPassword" class="w-full border px-4 py-2 rounded-lg" placeholder="Password" required>
+        <input type="password" id="signUpConfirmPassword" class="w-full border px-4 py-2 rounded-lg" placeholder="Confirm Password" required>
+        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold">Sign Up</button>
+        <div class="flex justify-between text-xs mt-2">
+          <a href="#" id="showSignInFromSignUp" class="text-blue-600 hover:underline">Sign In</a>
+        </div>
+      </form>
+      <form id="forgotForm" class="space-y-4 hidden">
+        <input type="email" id="forgotEmail" class="w-full border px-4 py-2 rounded-lg" placeholder="Email" required>
+        <button type="submit" class="w-full bg-yellow-500 text-white py-2 rounded-lg font-semibold">Send Reset Link</button>
+        <div class="flex justify-between text-xs mt-2">
+          <a href="#" id="showSignInFromForgot" class="text-blue-600 hover:underline">Sign In</a>
+        </div>
+      </form>
+    </div>
+    <div id="authMessage" class="mt-4 text-center text-sm"></div>
+  </div>
+  <script type="module" src="supabaseConfig.js"></script>
+  <script type="module" src="supabaseAuth.js"></script>
+  <script type="module">
+    import { signUp, signIn, resetPassword } from './supabaseAuth.js';
+    // ... UI switching logic ...
+    const signInForm = document.getElementById('signInForm');
+    const signUpForm = document.getElementById('signUpForm');
+    const forgotForm = document.getElementById('forgotForm');
+    const authMessage = document.getElementById('authMessage');
+    document.getElementById('showSignUp').onclick = (e) => {
+      e.preventDefault();
+      signInForm.classList.add('hidden');
+      signUpForm.classList.remove('hidden');
+      forgotForm.classList.add('hidden');
+      authMessage.textContent = '';
+    };
+    document.getElementById('showForgot').onclick = (e) => {
+      e.preventDefault();
+      signInForm.classList.add('hidden');
+      signUpForm.classList.add('hidden');
+      forgotForm.classList.remove('hidden');
+      authMessage.textContent = '';
+    };
+    document.getElementById('showSignInFromSignUp').onclick = (e) => {
+      e.preventDefault();
+      signInForm.classList.remove('hidden');
+      signUpForm.classList.add('hidden');
+      forgotForm.classList.add('hidden');
+      authMessage.textContent = '';
+    };
+    document.getElementById('showSignInFromForgot').onclick = (e) => {
+      e.preventDefault();
+      signInForm.classList.remove('hidden');
+      signUpForm.classList.add('hidden');
+      forgotForm.classList.add('hidden');
+      authMessage.textContent = '';
+    };
+    signInForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signInEmail').value;
+      const password = document.getElementById('signInPassword').value;
+      const { user, error } = await signIn(email, password);
+      if (error) {
+        authMessage.textContent = error.message;
+        authMessage.className = 'mt-4 text-center text-sm text-red-600';
+      } else {
+        authMessage.textContent = 'Signed in! Redirecting...';
+        authMessage.className = 'mt-4 text-center text-sm text-green-600';
+        setTimeout(() => window.location.href = 'index.html', 1200);
+      }
+    };
+    signUpForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signUpName').value.trim();
+      const email = document.getElementById('signUpEmail').value;
+      const password = document.getElementById('signUpPassword').value;
+      const confirmPassword = document.getElementById('signUpConfirmPassword').value;
+      const signUpBtn = signUpForm.querySelector('button[type="submit"]');
+      if (!name) {
+        authMessage.textContent = 'Name is required.';
+        authMessage.className = 'mt-4 text-center text-sm text-red-600';
+        return;
+      }
+      if (password !== confirmPassword) {
+        authMessage.textContent = 'Passwords do not match.';
+        authMessage.className = 'mt-4 text-center text-sm text-red-600';
+        return;
+      }
+      // Disable button to prevent multiple submissions
+      if (signUpBtn) signUpBtn.disabled = true;
+      authMessage.textContent = 'Signing up...';
+      authMessage.className = 'mt-4 text-center text-sm text-gray-600';
+      try {
+        const { user, error } = await signUp(email, password, name);
+        if (error) {
+          // Handle Supabase rate/email limit errors
+          if (error.message && (error.message.toLowerCase().includes('rate limit') || error.message.toLowerCase().includes('limit') || error.message.toLowerCase().includes('too many'))) {
+            authMessage.textContent = 'Sign up limit reached. Please try again later or contact support.';
+          } else if (error.message && error.message.toLowerCase().includes('email')) {
+            authMessage.textContent = 'Email limit exceeded or already registered. Please use a different email or try again later.';
+          } else {
+            authMessage.textContent = error.message;
+          }
+          authMessage.className = 'mt-4 text-center text-sm text-red-600';
+        } else {
+          authMessage.textContent = 'Sign up successful! Please check your email to confirm.';
+          authMessage.className = 'mt-4 text-center text-sm text-green-600';
+        }
+      } finally {
+        if (signUpBtn) signUpBtn.disabled = false;
+      }
+    };
+    forgotForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value;
+      const { error } = await resetPassword(email);
+      if (error) {
+        authMessage.textContent = error.message;
+        authMessage.className = 'mt-4 text-center text-sm text-red-600';
+      } else {
+        authMessage.textContent = 'Password reset link sent! Check your email.';
+        authMessage.className = 'mt-4 text-center text-sm text-green-600';
+      }
+    };
+  </script>
+</body>
+</html>
